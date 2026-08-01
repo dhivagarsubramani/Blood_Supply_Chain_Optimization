@@ -1,0 +1,206 @@
+/* =================================================
+   GLOBAL RESET
+================================================= */
+
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* =================================================
+   PAGE WRAPPER
+================================================= */
+
+.page-wrapper {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+/* =================================================
+   COMMON CARD STYLE
+================================================= */
+
+.card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+}
+
+/* =================================================
+   FORM ELEMENTS
+================================================= */
+
+input,
+select,
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* =================================================
+   TABLE
+================================================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: rgba(0,0,0,0.08);
+}
+
+/* =================================================
+   NAVBAR
+================================================= */
+
+.navbar {
+    height: 55px;
+    background: #20373B;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    font-size: 14px;
+}
+
+.navbar a {
+    color: #F5E4C8;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* =================================================
+   DASHBOARD GRID (2 PER ROW)
+================================================= */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* =================================================
+   AUTH CARD (Login/Register Only)
+================================================= */
+
+.auth-card {
+    width: 400px;
+    margin: 120px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* =================================================
+   ROLE THEMES
+================================================= */
+
+/* ---------- LOGIN / REGISTER ---------- */
+
+.auth-theme {
+    background: linear-gradient(135deg, #1B242A, #F5E4C8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ---------- DONOR ---------- */
+
+.donor-theme {
+    background: linear-gradient(135deg, #C3E7F1, #519CAB);
+}
+
+.donor-theme button {
+    background: #FFC64F;
+    border: none;
+}
+
+.donor-theme button:hover {
+    background: #ffb703;
+}
+
+/* ---------- HOSPITAL ---------- */
+
+.hospital-theme {
+    background: linear-gradient(135deg, #20373B, #7EACB5);
+    color: white;
+}
+
+.hospital-theme .card {
+    background: #F5E4C8;
+    color: black;
+}
+
+/* ---------- ADMIN / BLOOD BANK ---------- */
+
+.admin-theme {
+    background: linear-gradient(135deg, #41386B, #7A70BA);
+    color: white;
+}
+
+.admin-theme .card {
+    background: #B1B4C8;
+    color: black;
+}
+
+/* ===============================
+   Prediction History Scroll Fix
+================================ */
+
+.prediction-history-table {
+    max-height: 350px;   /* height control */
+    overflow-y: auto;    /* vertical scroll */
+    overflow-x: hidden;
+    margin-top: 15px;
+}
+
+/* Keep table header fixed (optional professional look) */
+.prediction-history-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.prediction-history-table thead {
+    position: sticky;
+    top: 0;
+    background: #f1f1f1;
+}

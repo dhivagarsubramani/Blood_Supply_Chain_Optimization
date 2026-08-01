@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+
+{% block title %}Blood Bank Admin Dashboard{% endblock %}
+{% block body_class %}admin-theme{% endblock %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* Premium Admin Background */
+    body {
+        background-color: #eef2f5 !important;
+        background-image: 
+            radial-gradient(circle at top left, rgba(74, 144, 226, 0.08), transparent 40%),
+            radial-gradient(circle at bottom right, rgba(155, 89, 182, 0.08), transparent 40%) !important;
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #333;
+    }
+
+    .page-wrapper {
+        padding: 30px 4%;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+        gap: 25px;
+        align-items: start;
+    }
+
+    /* 💎 GENERAL CARD STYLE WITH SCROLLBAR 💎 */
+    .card {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+        box-sizing: border-box;
+        border-top: 5px solid #ccc;
+        
+        /* Fixed Box Size */
+        height: 420px; 
+        display: flex;
+        flex-direction: column;
+        
+        /* Handling Overflow */
+        overflow-y: auto; 
+        overflow-x: hidden;
+        
+        /* JS 3D Animation Initial State */
+        opacity: 0;
+        transform: perspective(1000px) rotateX(-15deg) translateY(30px);
+        transform-origin: top;
+    }
+
+    /* Premium Scrollbar */
+    .card::-webkit-scrollbar { width: 6px; }
+    .card::-webkit-scrollbar-track { background: #f4f4f4; border-radius: 10px; margin: 10px 0; }
+    .card::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
+    .card::-webkit-scrollbar-thumb:hover { background: #999; }
+
+    /* 🎨 MAGIC MULTI-COLOR THEME (Using nth-child) 🎨 */
+    
+    /* 1. Dashboard Title Card (Make it Full Width & Auto Height) */
+    .card:nth-child(1) {
+        grid-column: 1 / -1; 
+        height: auto; 
+        border-top: none;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        text-align: center;
+        padding: 20px;
+        border-radius: 12px;
+    }
+    .card:nth-child(1) h2 { color: white; margin: 0; border-bottom: none; font-size: 28px; letter-spacing: 1px;}
+
+    /* Content Cards Colors */
+    .card:nth-child(2) { border-top-color: #ff4757; } /* Stock - Red */
+    .card:nth-child(2) button { background: linear-gradient(135deg, #ff4757, #ff6b81); }
+
+    .card:nth-child(3) { border-top-color: #ffa502; } /* Demand - Orange */
+    .card:nth-child(3) button { background: linear-gradient(135deg, #ffa502, #ff7f50); }
+
+    .card:nth-child(4) { border-top-color: #1e90ff; } /* Pred History - Blue */
+    .card:nth-child(5) { border-top-color: #9b59b6; } /* Camp Rec - Purple */
+    .card:nth-child(5) button { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+
+    .card:nth-child(6) { border-top-color: #2ed573; } /* Schedule Camp - Green */
+    .card:nth-child(6) button { background: linear-gradient(135deg, #2ed573, #1dd1a1); }
+
+    .card:nth-child(7) { border-top-color: #1abc9c; } /* Active Camps - Teal */
+    .card:nth-child(8) { border-top-color: #747d8c; } /* Camp History - Grey */
+    .card:nth-child(9) { border-top-color: #ff6b6b; } /* Don Reqs - Pink */
+    .card:nth-child(10) { border-top-color: #3742fa; } /* Hosp Reqs - Indigo */
+    .card:nth-child(11) { border-top-color: #eccc68; } /* All Donors - Yellow */
+    .card:nth-child(12) { border-top-color: #c0392b; } /* Hosp Stock - Deep Red */
+
+    /* Logout Card (Make it Full Width & Auto Height) */
+    .card:last-child {
+        grid-column: 1 / -1;
+        height: auto;
+        border-top: none;
+        background: transparent;
+        box-shadow: none;
+        align-items: center;
+    }
+    .card:last-child a {
+        background: linear-gradient(135deg, #ff0844, #ffb199);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 16px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        box-shadow: 0 4px 15px rgba(255, 8, 68, 0.3);
+    }
+    .card:last-child a:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255, 8, 68, 0.5); }
+
+    /* Sticky Headings */
+    .card h3, .card h2 {
+        color: #2c3e50;
+        margin: 0 0 15px 0;
+        font-weight: 600;
+        font-size: 18px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+        position: sticky;
+        top: 0;
+        background: #ffffff;
+        z-index: 10;
+    }
+
+    /* Headings inside Hosp Stock card */
+    .card h4 {
+        margin: 15px 0 5px 0;
+        color: #1e3c72;
+        font-weight: 600;
+        background: #f4f7f6;
+        padding: 8px 12px;
+        border-radius: 6px;
+    }
+
+    /* Paragraphs / Lists */
+    .card p, .card li { margin: 0 0 8px 0; font-size: 14px; color: #555; line-height: 1.5; }
+    .card ul { padding-left: 20px; margin-top: 5px; }
+    .card li::marker { color: #9b59b6; font-size: 18px; }
+
+    /* Forms */
+    .card form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+    .card label { font-size: 13px; font-weight: 500; color: #666; margin-bottom: -8px; }
+    
+    .card input, .card select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        color: #333;
+        font-size: 14px;
+        outline: none;
+        border: 1px solid #e9ecef;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+        transition: all 0.3s;
+    }
+
+    .card select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+    }
+
+    .card input:focus, .card select:focus {
+        border-color: #1e90ff;
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.15);
+        background: #fff;
+    }
+
+    /* Buttons */
+    .card button {
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 5px;
+    }
+    .card button:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+
+    /* Tables */
+    .card table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 5px; }
+    .card th, .card td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+    .card th {
+        background: #f8f9fa;
+        color: #2c3e50;
+        font-weight: 600;
+        position: sticky;
+        top: 45px; /* Below the sticky card header */
+        z-index: 5;
+    }
+    .card tr:hover td { background: #fdfdfd; }
+
+    /* ✨ CSS MAGIC: Auto-styling Approve/Reject Links as Buttons ✨ */
+    .card td a {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 12px;
+        margin-right: 5px;
+        transition: 0.3s;
+    }
+    /* Green style for Approve */
+    .card td a[href*="approve"] { background: #e6f7ff; color: #0050b3; border: 1px solid #91d5ff; }
+    .card td a[href*="approve"]:hover { background: #bae7ff; }
+    
+    /* Red style for Reject */
+    .card td a[href*="reject"] { background: #fff1f0; color: #cf1322; border: 1px solid #ffa39e; }
+    .card td a[href*="reject"]:hover { background: #ffccc7; }
+
+    /* Result Highlight Text */
+    .card h4:not(:first-of-type) { color: #d35400; background: #fff3e0; padding: 10px; border-radius: 8px; border-left: 4px solid #ff9800;}
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .card { height: 420px; }
+    }
+</style>
+
+<div class="page-wrapper">
+<div class="dashboard-grid">
+
+<div class="card">
+    <h2 style="color: #91d5ff;">Blood Bank Admin Dashboard</h2>
+</div>
+
+<div class="card">
+    <h3>Current Blood Stock</h3>
+
+    <form method="POST" action="/admin/add_stock">
+        <select name="blood_group" required>
+            <option>O+</option><option>O-</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+        </select>
+
+        <input type="number" name="units" placeholder="Units" required>
+        <button type="submit">Add Stock</button>
+    </form>
+
+    <table>
+        <tr>
+            <th>Blood Group</th>
+            <th>Units</th>
+        </tr>
+        {% for s in stock %}
+        <tr>
+            <td><b>{{ s[0] }}</b></td>
+            <td>{{ s[1] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+
+<div class="card">
+    <h3>Schedule Blood Camp</h3>
+
+    <form method="post">
+        <input type="hidden" name="form_type" value="schedule_camp">
+
+        <label>Season</label>
+        <select name="season">
+            <option>winter</option>
+            <option>summer</option>
+            <option>monsoon</option>
+        </select>
+
+        <label>Camp Area</label>
+        <input type="text" name="camp_area" placeholder="Enter District" required>
+
+        <label>Date</label>
+        <input type="date" name="camp_date" required>
+
+        <label>Time</label>
+        <input type="text" name="camp_time" placeholder="10:00 AM - 12:00 PM" required>
+
+        <button type="submit">Camp Placed</button>
+    </form>
+</div>
+
+
+<div class="card">
+    <h3>Active Blood Camps</h3>
+
+    {% if active_camps %}
+        <table>
+            <tr>
+                <th>Area</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Season</th>
+            </tr>
+            {% for camp in active_camps %}
+            <tr>
+                <td><b>{{ camp.camp_area }}</b></td>
+                <td>{{ camp.camp_date }}</td>
+                <td>{{ camp.camp_time }}</td>
+                <td>{{ camp.season }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No active camps.</p>
+    {% endif %}
+</div>
+
+
+<div class="card">
+    <h3>Blood Camp History</h3>
+
+    {% if camp_history %}
+        <table>
+            <tr>
+                <th>Area</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Season</th>
+            </tr>
+            {% for camp in camp_history %}
+            <tr>
+                <td>{{ camp.camp_area }}</td>
+                <td>{{ camp.camp_date }}</td>
+                <td>{{ camp.camp_time }}</td>
+                <td>{{ camp.season }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No past camps.</p>
+    {% endif %}
+</div>
+
+
+<div class="card">
+    <h3>Pending Donation Requests</h3>
+
+    {% if pending_requests %}
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+
+            {% for r in pending_requests %}
+            <tr>
+                <td>{{ r["name"] }}</td>
+                <td><b>{{ r["blood_group"] }}</b></td>
+                <td>{{ r["request_date"] }}</td>
+                <td>
+                    <a href="/admin/approve/{{ r.request_id }}">Approve</a>
+                    <a href="/admin/reject/{{ r.request_id }}">Reject</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No pending requests</p>
+    {% endif %}
+</div>
+
+
+<div class="card">
+    <h3>Pending Hospital Requests</h3>
+
+    {% if hospital_requests %}
+        <table>
+            <tr>
+                <th>Hospital</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+            {% for r in hospital_requests %}
+            <tr>
+                <td>{{ r.hospital_name }}</td>
+                <td><b>{{ r.blood_group }}</b></td>
+                <td>{{ r.units }}</td>
+                <td>{{ r.request_date }}</td>
+                <td>
+                    <a href="/admin/approve_hospital/{{ r.request_id }}">Approve</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No hospital requests.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+<h3>All Donors</h3>
+
+{% for donor in donor_details %}
+    <p style="border-bottom: 1px dashed #eee; padding-bottom: 8px;">
+        <b>{{ donor.name }}</b> |
+        <span style="color:#e74c3c; font-weight:600;">{{ donor.blood_group }}</span> |
+        {{ donor.place }} |
+        {{ donor.status }}
+    </p>
+{% endfor %}
+
+</div>
+
+<div class="card">
+<h3>Hospital Blood Inventory</h3>
+
+{% for hospital in hospital_data %}
+    <h4>🏥 {{ hospital.hospital_name }}</h4>
+
+    {% for s in hospital.stock %}
+        <p style="margin-left: 10px;">🩸 <b>{{ s.blood_group }}</b> - {{ s.total_units }} Units</p>
+    {% endfor %}
+{% endfor %}
+
+</div>
+
+<div class="card">
+    <a href="/logout">Logout from Admin Panel</a>
+</div>
+
+</div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.card');
+        
+        cards.forEach((card, index) => {
+            setTimeout(() => {
+                // 3D Perspective fold-in animation
+                card.style.transition = 'all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                card.style.opacity = '1';
+                card.style.transform = 'perspective(1000px) rotateX(0deg) translateY(0)';
+            }, 100 * (index + 1)); 
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,11 @@
+surgery_name,required_units
+Kidney Transplant,5
+Heart Bypass Surgery,6
+Brain Tumor Removal,4
+Liver Transplant,8
+Cesarean Section (C-Section),2
+Bone Marrow Transplant,7
+Lung Surgery,5
+Open Heart Surgery,6
+Spine Surgery,3
+Cancer Tumor Removal,4
